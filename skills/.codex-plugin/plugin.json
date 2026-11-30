@@ -1,0 +1,11 @@
+{
+  "name": "tradingview-cli",
+  "version": "1.8.2",
+  "description": "Set up tv and use it for TradingView Desktop workflows.",
+  "skills": "./tradingview-cli",
+  "interface": {
+    "displayName": "TradingView CLI",
+    "shortDescription": "TradingView Desktop workflows through the tv CLI",
+    "category": "Productivity"
+  }
+}

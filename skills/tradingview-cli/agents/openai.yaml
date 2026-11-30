@@ -1,0 +1,4 @@
+interface:
+  display_name: "TradingView CLI"
+  short_description: "TradingView charts, Pine, scans, replay, and backtests"
+  default_prompt: "Use $tradingview-cli to follow the relevant task SOP and CLI references for my TradingView task, including Run Config creation or backtesting."
