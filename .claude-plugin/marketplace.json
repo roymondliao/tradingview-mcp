@@ -1,0 +1,13 @@
+{
+  "name": "tradingview-mcp",
+  "description": "TradingView Desktop skills for Claude Code.",
+  "owner": {
+    "name": "roymondliao"
+  },
+  "plugins": [
+    {
+      "name": "tradingview-cli",
+      "source": "./skills"
+    }
+  ]
+}

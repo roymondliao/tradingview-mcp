@@ -16,9 +16,9 @@ Reuse suitable existing indicators. When additions are needed, use full names, f
 
 - `scroll DATE` navigates to a date.
 - `range --from UNIX_SECONDS --to UNIX_SECONDS` selects a visible date window; `range` reads it.
-- `draw shape --type horizontal_line --price PRICE` marks a level.
-- `draw shape --type trend_line --time T1 --price P1 --time2 T2 --price2 P2` marks a trend.
-- `draw shape --type text --time UNIX_SECONDS --price PRICE --text TEXT` adds an annotation.
+- `tv draw shape --type horizontal_line --time UNIX_SECONDS --price PRICE` marks a level. Use the timestamp of a bar on the target chart.
+- `tv draw shape --type trend_line --time T1 --price P1 --time2 T2 --price2 P2` marks a trend.
+- `tv draw shape --type text --time UNIX_SECONDS --price PRICE --text TEXT` adds an annotation.
 - `screenshot --region chart` captures the selected chart.
 
 Annotate only where useful to the task, record returned drawing IDs, and distinguish measured levels from interpretation. Verify the screenshot shows the intended symbol, timeframe, and visible indicators.

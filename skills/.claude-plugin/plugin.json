@@ -1,0 +1,12 @@
+{
+  "name": "tradingview-cli",
+  "displayName": "TradingView CLI",
+  "version": "1.8.2",
+  "description": "Set up tv and use it for TradingView Desktop workflows.",
+  "author": {
+    "name": "roymondliao"
+  },
+  "skills": "./tradingview-cli",
+  "repository": "https://github.com/roymondliao/tradingview-mcp",
+  "license": "MIT"
+}

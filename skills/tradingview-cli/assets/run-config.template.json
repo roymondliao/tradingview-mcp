@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "strategy": {
+    "file": "REPLACE_WITH_PINE_FILE",
+    "saved_name": "REPLACE_WITH_SAVED_STRATEGY_NAME"
+  },
+  "target": {
+    "layout": {
+      "name": "REPLACE_WITH_LAYOUT_NAME"
+    },
+    "pane_index": 0,
+    "watchlist": {
+      "name": "REPLACE_WITH_WATCHLIST_NAME"
+    }
+  },
+  "backtest": {
+    "timeframe": "REPLACE_WITH_TIMEFRAME"
+  },
+  "experiments": {
+    "parameter_sets": [
+      {
+        "name": "baseline",
+        "inputs": {}
+      }
+    ]
+  },
+  "output": {
+    "directory": "REPLACE_WITH_OUTPUT_DIRECTORY",
+    "format": "json"
+  }
+}

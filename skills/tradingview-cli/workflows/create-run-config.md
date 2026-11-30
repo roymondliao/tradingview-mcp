@@ -23,9 +23,8 @@ backtest data authorizes the corresponding execution; do not stop after preparin
 | Append parameter experiments to a succeeded Run | Prepare an extension config and use `strategy extend`. |
 | Refresh the saved experiment collection with current data | Use `strategy update` against a succeeded Run. |
 
-For `resume`, `extend`, or `update`, inspect the existing Run and follow the operation-specific rules in the
-[reference](../references/backtest-runs.md#extend-and-update). Do not create a replacement baseline config or start
-a new ordinary Run when the requested operation depends on existing artifacts.
+For `resume`, follow the [recovery rules](../references/backtest-runs.md#artifacts-and-recovery). For `extend` or
+`update`, inspect the existing Run and follow the [operation-specific rules](../references/backtest-runs.md#extend-and-update).
 
 ## 2. Resolve experiment requirements
 
@@ -48,9 +47,9 @@ the chart resolution, not the date range.
 
 ## 3. Create or modify the JSON only when needed
 
-For a new config, use the repository's [shared template](../../../../tradingview_run/run-config.template.json) if applicable.
-Copy it to the intended config location and replace all `REPLACE_WITH_...` placeholders. The template supplies structure;
-its pane index, timeframe, format, and baseline set still need to match the task. Never execute an unresolved template.
+For a new config, copy the [Run Config template](../assets/run-config.template.json) to the intended location and
+replace all `REPLACE_WITH_...` placeholders. Check the pane index, output format, and baseline set against the task
+before executing the Config.
 For an existing config, edit only the requested fields. When changing the template itself, retain generic placeholders
 for task-specific resources.
 
@@ -58,10 +57,9 @@ Populate fields according to the [Config field contract](../references/backtest-
 Use supported fields only; JSON does not allow comments. Keep descriptions consistent with the configured experiment.
 An explicit Run ID must be unique; leaving it out lets the CLI generate one.
 
-Resolve `strategy.file` and `output.directory` relative to the JSON file's directory, not the shell working directory.
-Recalculate them whenever a config is copied or moved. Verify that the source resolves to the intended existing file
-and the output resolves to the intended destination. The local convention is configs under `tradingview_run/run_config/`
-and artifacts under the ignored `tradingview_run/output/`; preserve an explicitly chosen destination.
+Resolve `strategy.file` and `output.directory` relative to the JSON file's directory. Recalculate them whenever a
+config is copied or moved. Verify that the source resolves to the intended existing file and the output resolves to the
+intended destination. Use the user's requested locations or the task project's conventions.
 
 For parameter experiments:
 
@@ -81,18 +79,16 @@ For parameter experiments:
 First check JSON syntax, required fields, unresolved placeholders, source/output paths, parameter-set names, and any
 explicit Run ID collision. Static checks do not establish account resource availability or runtime input validity.
 
-For Desktop-dependent validation, run from the repository root using the shared entry point:
+For Desktop-dependent validation, run from the task project using the shared CLI entry point.
 
 ```bash
-source .venv/bin/activate
-fnm exec --using=22 npm run tv -- state
-fnm exec --using=22 npm run tv -- strategy run --config CONFIG_PATH --dry-run
+tv state
+tv strategy run --config CONFIG_PATH --dry-run
 ```
 
 `CONFIG_PATH` and `RUN_DIRECTORY` in commands are placeholders for actual paths; quote paths containing spaces.
-Inspect `package.json` to locate the configured CLI checkout and consult command-specific `--help` for unfamiliar options.
-Use account discovery such as `tab list` when needed to resolve the requested context. The currently active tab is not
-necessarily the config's target layout. Follow the shared connection/retry rules if Desktop access fails.
+Consult command-specific `--help` for unfamiliar options. Use `tv tab list` when needed to find the config's target
+layout. Follow the shared connection rules if Desktop access fails.
 
 Inspect the dry-run result rather than only its exit code:
 
@@ -112,26 +108,25 @@ failed step. Do not claim preflight passed or substitute a different layout, Wat
 
 ## 5. Execute the requested operation and monitor it
 
-For a new backtest, execute the same validated config:
+For a new backtest, execute the same validated config.
 
 ```bash
-source .venv/bin/activate
-fnm exec --using=22 npm run tv -- strategy run --config CONFIG_PATH
+tv strategy run --config CONFIG_PATH
 ```
 
 Formal execution repeats preflight, freezes and validates the Watchlist, synchronizes the private Saved Strategy and
 pane instance, applies parameter sets, and writes durable artifacts. It may create or update a private script; it does
 not publish it. Keep Desktop mutations sequential and avoid interacting with the target pane while the batch runs.
 
-For other operations, use these suffixes with the same `fnm exec --using=22 npm run tv --` prefix:
+Use the same CLI entry point for the other operations.
 
-| Operation | Command suffix |
+| Operation | Command |
 | --- | --- |
-| Continue the same Run | `strategy resume --run-directory RUN_DIRECTORY` |
-| Validate appended experiments | `strategy extend --run-directory RUN_DIRECTORY --config CONFIG_PATH --dry-run` |
-| Execute appended experiments | `strategy extend --run-directory RUN_DIRECTORY --config CONFIG_PATH` |
-| Validate a refresh | `strategy update --run-directory RUN_DIRECTORY --dry-run` |
-| Execute a refresh | `strategy update --run-directory RUN_DIRECTORY` |
+| Continue the same Run | `tv strategy resume --run-directory RUN_DIRECTORY` |
+| Validate appended experiments | `tv strategy extend --run-directory RUN_DIRECTORY --config CONFIG_PATH --dry-run` |
+| Execute appended experiments | `tv strategy extend --run-directory RUN_DIRECTORY --config CONFIG_PATH` |
+| Validate a refresh | `tv strategy update --run-directory RUN_DIRECTORY --dry-run` |
+| Execute a refresh | `tv strategy update --run-directory RUN_DIRECTORY` |
 
 Extension configs preserve the complete existing parameter-set prefix and append new entries. Update uses persisted
 source, effective inputs, and frozen Symbols rather than a replacement config or the current Watchlist. Verify the

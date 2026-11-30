@@ -1,19 +1,17 @@
 # Automated backtest Runs
 
-Use the shared invocation, connection, and target rules in [SKILL.md](../SKILL.md). In the CLI checkout identified by package.json, consult `changes/20260915_strategy_automation_run/run-config.example.json` and `docs/strategy_automation_run_manual_test.md` for the current Config contract. Its README documents update/export behavior.
+Use the shared invocation, connection, and target rules in [SKILL.md](../SKILL.md). Check command-specific `--help` against the installed version. When working from a CLI checkout, its README and `docs/strategy_automation_run_manual_test.md` provide version-specific details.
 
-This reference describes the tool contract. For the task procedure, template selection, and authoring checks, read [Create Run Config SOP](../workflows/create-run-config.md).
+This reference describes the tool contract. For the task procedure, template selection, and authoring checks, read [Create a Run Config](../workflows/create-run-config.md).
 
 ## Select the operation
 
-Prefix these suffixes with `fnm exec --using=22 npm run tv -- strategy`:
-
 | Command | Purpose |
 | --- | --- |
-| `run --config CONFIG` | Execute parameter sets across the named Watchlist in a new Run directory. |
-| `resume --run-directory RUN` | Continue interrupted/failed work in the same directory, preserving successful Symbols. |
-| `extend --run-directory RUN --config CONFIG` | Append experiments to a succeeded Run in a new sibling child directory. |
-| `update --run-directory RUN` | Refresh all saved experiments and frozen Symbols from a succeeded Run in a new independent sibling directory. |
+| `tv strategy run --config CONFIG` | Execute parameter sets across the named Watchlist in a new Run directory. |
+| `tv strategy resume --run-directory RUN` | Continue interrupted/failed work in the same directory, preserving successful Symbols. |
+| `tv strategy extend --run-directory RUN --config CONFIG` | Append experiments to a succeeded Run in a new sibling child directory. |
+| `tv strategy update --run-directory RUN` | Refresh all saved experiments and frozen Symbols from a succeeded Run in a new independent sibling directory. |
 
 `run`, `extend`, and `update` accept `--dry-run`; `resume` does not.
 
@@ -38,7 +36,7 @@ Before a new or changed Run, use `--dry-run` to resolve resources and validate i
 
 Parameter-set names and explicit Run IDs allow 1–100 ASCII letters, digits, hyphens, or underscores. Unknown Config fields are rejected. Relative paths are not resolved against the shell working directory.
 
-Example suffixes using the prefix above: `run --config CONFIG --dry-run` for read-only preflight; `run --config CONFIG` for formal execution. Formal execution may create/update a private Saved Strategy and refresh the Pane instance; it does not publish the script. Each parameter set runs across the frozen Watchlist.
+Use `tv strategy run --config CONFIG --dry-run` for read-only preflight and `tv strategy run --config CONFIG` for formal execution. Formal execution may create or update a private Saved Strategy and refresh the Pane instance. Each parameter set runs across the frozen Watchlist.
 
 ## Extend and update
 
@@ -73,8 +71,6 @@ When interrupting, send one signal and allow finalization. Resume the same Run d
 
 ## Platform import boundary
 
-`trading-cli warehouse import backtest RUN_DIRECTORY` separately imports supported terminal artifacts through ETL into the standby warehouse and switches the active warehouse. Run it when ingestion is in scope; native `tv` operations do not depend on Python backtest handlers.
+If the task project provides `trading-cli` and the user requests ingestion, `trading-cli warehouse import backtest RUN_DIRECTORY` imports supported terminal artifacts through ETL into the standby warehouse and switches the active warehouse.
 
-Check producer/consumer compatibility before importing. At this revision, `web_app/etl/sources/backtest_runs/tradingview/parsing.py` accepts artifact v2/v3 and v4 standalone Runs with terminal `succeeded`/`failed` status. Artifact v4 extension lineage, v5 updates/extensions, and legacy export v1 remain unsupported by that parser. Report the mismatch; do not change version labels or claim successful import. Recheck the parser as platform support evolves.
-
-Analysis/data management use the platform API; the old Python backtest/analysis/market CLI groups and workflow adapters have been removed.
+Verify that the receiving parser accepts the artifact's schema, terminal status, and lineage. A parser may support v4 standalone Runs while rejecting v4 extensions, v5 updates or extensions, and export v1. Report any mismatch with the original version labels intact and verify the import result before reporting success.

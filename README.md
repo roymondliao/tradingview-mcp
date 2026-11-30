@@ -73,6 +73,32 @@ Gives your AI assistant eyes and hands on your own chart:
 - **CLI access** — every MCP tool is also a `tv` CLI command, pipe-friendly with JSON output
 - **Launch TradingView** — auto-detect and launch with debug mode from any platform
 
+## Install the TradingView CLI skill
+
+The `tradingview-cli` plugin gives Codex and Claude Code the same workflows for setting up `tv`, analyzing charts, developing Pine scripts, exporting data, and running backtests.
+
+### Codex CLI
+
+```sh
+codex plugin marketplace add roymondliao/tradingview-mcp
+codex plugin add tradingview-cli@tradingview-mcp
+```
+
+Start a fresh Codex session, type `$`, and select `tradingview-cli:tradingview-cli`.
+
+### Claude Code
+
+```sh
+claude plugin marketplace add roymondliao/tradingview-mcp
+claude plugin install tradingview-cli@tradingview-mcp
+```
+
+Start a fresh Claude Code session and invoke `/tradingview-cli:tradingview-cli`.
+
+To install from a local checkout, pass the absolute path to this repository's root in place of `roymondliao/tradingview-mcp` in the `marketplace add` command.
+
+The plugin installs the skill. When you need the CLI, ask the agent to set up `tv` and verify the TradingView Desktop connection, or follow the [CLI setup workflow](skills/tradingview-cli/workflows/setup-cli.md).
+
 ## Install with Claude Code
 
 Paste this into Claude Code and it will handle the rest:
