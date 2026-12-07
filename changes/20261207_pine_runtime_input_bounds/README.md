@@ -86,3 +86,16 @@ tv strategy resume --run-directory RUN
 - `git diff --check`：通過。
 - 依 Tasks 核對實作後，已於 2026-12-07 重跑 Strategy 332 項、Pine 41 項與 lint，結果相同。
 - 驗證使用本機測試與模擬 Runtime；唯讀 CDP 健康檢查成功，但未進行實際 ATR metadata 或原 Run 驗收，該 Task 已依使用者指示取消。
+
+## CI dependency audit 修正
+
+[PR #18 的 CI](https://github.com/roymondliao/tradingview-mcp/actions/runs/47745850540) 在 `npm audit --audit-level=high` 因既有間接依賴漏洞失敗。完成獨立 worktree 相容性實驗後，將已驗證的維護版套用至本分支的 `package-lock.json`：
+
+| 套件 | 原版本 | 採用版本 |
+| --- | --- | --- |
+| `cross-spawn` | 7.0.6 | 7.1.2 |
+| `ws` | 7.5.11 | 7.5.14 |
+| `hono` | 4.13.13 | 4.13.23 |
+| `@hono/node-server` | 2.1.5 | 2.1.11 |
+
+四個版本都符合既有父套件範圍；不新增 overrides，不改變 MCP SDK、CDP 父套件、Pine 程式、CLI 介面或專案版本 `1.8.3`。套用後重新安裝與執行本機測試，916 項通過，audit 為 0；Node 22／26 與實際 CDP 唯讀驗證的實驗結果見 [delivery evidence](./DELIVERY_EVIDENCE.md#dependency-security-follow-up)。
