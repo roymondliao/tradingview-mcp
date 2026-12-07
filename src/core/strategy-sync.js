@@ -127,7 +127,9 @@ export function compareCandidateRuntimeInputSchema({ candidate_schema, runtime_c
       && (!runtimeDefault.available || !valuesEqual(candidateDefault.value, runtimeDefault.value))
     ) changedFields.push('default');
     for (const field of ['min', 'max']) {
-      if (!valuesEqual(candidate?.constraints?.[field] ?? null, runtime?.constraints?.[field] ?? null)) {
+      // Runtime may supply system bounds that the Pine source never declared.
+      const candidateBound = candidate?.constraints?.[field];
+      if (candidateBound != null && !valuesEqual(candidateBound, runtime?.constraints?.[field] ?? null)) {
         changedFields.push(field);
       }
     }

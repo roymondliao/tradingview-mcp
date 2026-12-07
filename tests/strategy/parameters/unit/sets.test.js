@@ -7,6 +7,26 @@ function candidate(inputs) {
 }
 
 describe('Strategy Parameter Set planning', () => {
+  it('rejects values outside bounds supplied only by Runtime', () => {
+    const result = planParameterSets({
+      candidate_schema: candidate([{
+        name: 'Length', runtime_value_type: 'int', constraints: {},
+      }]),
+      base_catalog: [{ id: 'in_0', name: 'Length', type: 'integer', value: 10, constraints: { min: 1, max: 20 } }],
+      parameter_sets: [
+        { name: 'below', inputs: { Length: 0 } },
+        { name: 'above', inputs: { Length: 21 } },
+        { name: 'within', inputs: { Length: 15 } },
+      ],
+    });
+    assert.equal(result.valid, false);
+    assert.deepEqual(result.errors.map(({ code, parameter_set }) => ({ code, parameter_set })), [
+      { code: 'PARAMETER_SET_INPUT_VALUE_INVALID', parameter_set: 'below' },
+      { code: 'PARAMETER_SET_INPUT_VALUE_INVALID', parameter_set: 'above' },
+    ]);
+    assert.equal(result.parameter_sets[2].runtime_validation, 'complete');
+  });
+
   it('resolves exact names and validates Candidate and Runtime constraints', () => {
     const schema = candidate([{
       name: 'Length', runtime_value_type: 'int', constraints: { min: 1, max: 20, step: 1 },
