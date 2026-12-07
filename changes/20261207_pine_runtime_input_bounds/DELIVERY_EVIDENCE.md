@@ -89,6 +89,14 @@ cross-spawn 8 的介面變更見 [upstream release](https://github.com/moxystudi
 
 實驗主機為 macOS；未實測 Windows，未執行圖表寫入、原 Run 續跑或完整回測匯出。結果證明已執行範圍的相容性，不將唯讀 CDP 驗證描述為完整 Desktop E2E。
 
+## Lint warning cleanup
+
+針對 [CI run 47749062636](https://github.com/roymondliao/tradingview-mcp/actions/runs/47749062636) 的三處 `no-unused-vars` annotations，將 `src/core/data.js` 的兩處 `catch (e)` 與 `src/tools/watchlist.js` 的一處 `catch (_)` 改為 `catch {}`。保留既有錯誤處理行為及 ESLint 規則。
+
+- `npm run lint`：0 errors、0 warnings。
+- `node scripts/test.js --module data --module watchlist --module mcp --reporter spec`：101 項通過，0 失敗、0 跳過。
+- `git diff --check`：通過。
+
 ## Not executed
 
 - 真實 ATR Runtime metadata 核對與原 Run 續跑；[TASK-005](./TASK-005-live-run-verification.md) 已依使用者指示取消。
