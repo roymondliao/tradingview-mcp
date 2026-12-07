@@ -7,7 +7,7 @@ import {
   planStrategySync,
   StrategySyncError,
 } from '../../../../src/core/strategy-sync.js';
-import { normalizedPineSourceSha256 } from '../../../../src/core/pine-input-schema.js';
+import { extractCandidateInputSchema, normalizedPineSourceSha256 } from '../../../../src/core/pine-input-schema.js';
 
 const SOURCE = '//@version=6\nstrategy("Sync test")\nlength = input.int(10, title="Length", minval=1, maxval=20)\n';
 const OLD_SOURCE = SOURCE.replace('10, title', '9, title');
@@ -226,6 +226,56 @@ describe('Strategy sync planning', () => {
 });
 
 describe('Strategy Runtime schema and Input migration', () => {
+  it('accepts a Runtime upper bound omitted by the original ATR Pine input', () => {
+    const schema = extractCandidateInputSchema({
+      source: 'distance = input.float(2.5, title="進場文字距離（ATR）", minval=0.0, step=0.5)',
+      compiler_inputs: [{ variable_name: 'distance', inferred_type: 'float' }],
+    });
+    assert.equal(schema.available, true);
+    assert.deepEqual(schema.inputs[0].constraints, { min: 0, step: 0.5 });
+    const result = compareCandidateRuntimeInputSchema({
+      candidate_schema: schema,
+      runtime_catalog: [{
+        id: 'in_0', name: '進場文字距離（ATR）', type: 'float', value: 2.5, default_value: 2.5,
+        constraints: { min: 0, max: 1_000_000_000_000, step: 0.5 },
+      }],
+    });
+    assert.equal(result.valid, true, JSON.stringify(result.errors));
+    assert.equal(result.mappings.length, 1);
+  });
+
+  for (const type of ['int', 'float']) {
+    for (const constraints of [{ min: 1 }, { max: 20 }, {}]) {
+      it(`accepts Runtime-supplied ${type} bounds omitted from ${JSON.stringify(constraints)}`, () => {
+        const schema = candidateSchema();
+        schema.inputs[0] = { ...schema.inputs[0], pine_input_type: type, runtime_value_type: type, constraints };
+        const result = compareCandidateRuntimeInputSchema({
+          candidate_schema: schema,
+          runtime_catalog: [{ ...runtimeInput({ type }), constraints: { min: constraints.min ?? -500, max: constraints.max ?? 750 } }],
+        });
+        assert.equal(result.valid, true, JSON.stringify(result.errors));
+      });
+    }
+  }
+
+  for (const field of ['min', 'max']) {
+    for (const runtimeBound of [0, 1, undefined]) {
+      it(`strictly checks explicit ${field}=0 against Runtime ${runtimeBound}`, () => {
+        const schema = candidateSchema();
+        schema.inputs[0].constraints = { [field]: 0 };
+        const result = compareCandidateRuntimeInputSchema({
+          candidate_schema: schema,
+          runtime_catalog: [{ ...runtimeInput(), constraints: runtimeBound === undefined ? {} : { [field]: runtimeBound } }],
+        });
+        assert.equal(result.valid, runtimeBound === 0);
+        if (runtimeBound !== 0) {
+          assert.equal(result.errors[0].code, 'STRATEGY_INPUT_SCHEMA_READBACK_MISMATCH');
+          assert.deepEqual(result.errors[0].changed_fields, [field]);
+        }
+      });
+    }
+  }
+
   it('compares only type, default, min, and max against Runtime metadata', () => {
     const valid = compareCandidateRuntimeInputSchema({
       candidate_schema: candidateSchema(),
@@ -305,9 +355,41 @@ describe('Strategy Runtime schema and Input migration', () => {
     assert.equal(result.migrations[0].action, 'use_new_default');
     assert.equal(result.warnings[0].code, 'STRATEGY_INPUT_VALUE_DEFAULTED');
   });
+
+  it('validates migrated values against bounds supplied only by Runtime', () => {
+    const schema = candidateSchema();
+    schema.inputs[0].constraints = {};
+    const result = planStrategyInputMigration({
+      old_catalog: [runtimeInput({ value: 25 })],
+      new_catalog: [runtimeInput()],
+      candidate_schema: schema,
+    });
+    assert.equal(result.valid, true, JSON.stringify(result.errors));
+    assert.deepEqual(result.overrides, {});
+    assert.equal(result.migrations[0].action, 'use_new_default');
+    assert.equal(result.warnings[0].code, 'STRATEGY_INPUT_VALUE_DEFAULTED');
+  });
 });
 
 describe('Strategy sync execution', () => {
+  for (const version of ['2.0', '1.0']) {
+    it(`accepts Runtime-supplied limits during Pane ${version === '2.0' ? 'reuse' : 'refresh and readback'}`, async () => {
+      const source = SOURCE.replace(', maxval=20', '');
+      const fixture = syncFixture({
+        account: accountScript({ source }),
+        panes: [paneInstance({ version, value: 15 })],
+      });
+      delete fixture.schema.inputs[0].constraints.max;
+      const result = await execute(fixture, { source });
+      assert.equal(result.success, true);
+      assert.equal(result.account.action, 'reuse');
+      assert.equal(result.pane.action, version === '2.0' ? 'reuse' : 'refresh');
+      assert.equal(fixture.state.panes.length, 1);
+      assert.equal(fixture.state.panes[0].inputs[0].value, 15);
+      assert.equal(fixture.state.panes[0].inputs[0].constraints.max, 20);
+    });
+  }
+
   it('reuses equal normalized Account source and latest Pane without mutations', async () => {
     const fixture = syncFixture({
       account: accountScript({ source: SOURCE.replaceAll('\n', '\r\n') }),

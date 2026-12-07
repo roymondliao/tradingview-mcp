@@ -1,6 +1,6 @@
 {
   "name": "tradingview-mcp",
-  "version": "1.8.2",
+  "version": "1.8.3",
   "description": "MCP bridge for TradingView Desktop via Chrome DevTools Protocol",
   "type": "module",
   "engines": {
